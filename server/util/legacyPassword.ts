@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs'
  * - bcrypt: $2a$, $2b$, $2y$ (Zitadel, Authelia, Keycloak exports, etc.)
  * - ASP.NET Core Identity v2/v3: base64 starting with 0x00 / 0x01 (Kavita, other .NET apps)
  *
+ * A user merged from several systems may keep one hash per line; any of them is accepted.
  * Imported hashes are replaced with argon2id after the first successful login.
  */
 
@@ -14,11 +15,24 @@ const BCRYPT = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 const ASPNET_PRF = ['sha1', 'sha256', 'sha512'] as const
 
-export function isLegacyPasswordHash(hash: string): boolean {
+function isSingleLegacyHash(hash: string): boolean {
   return BCRYPT.test(hash) || aspNetIdentityParams(hash) !== null
 }
 
+export function isLegacyPasswordHash(hash: string): boolean {
+  return hash.split('\n').every(isSingleLegacyHash)
+}
+
 export async function verifyLegacyPasswordHash(hash: string, password: string): Promise<boolean> {
+  for (const single of hash.split('\n')) {
+    if (await verifySingleLegacyHash(single, password)) {
+      return true
+    }
+  }
+  return false
+}
+
+async function verifySingleLegacyHash(hash: string, password: string): Promise<boolean> {
   if (BCRYPT.test(hash)) {
     return bcrypt.compare(password, hash)
   }
