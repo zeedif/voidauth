@@ -21,6 +21,8 @@ class Config {
   TRUSTED_PROXIES: string | boolean = 'loopback, linklocal, uniquelocal'
 
   SESSION_DOMAIN?: string
+  // Prefix of the session cookie names; change it when another VoidAuth shares the session domain
+  COOKIE_PREFIX = 'x-voidauth'
 
   SIGNUP = false
   SIGNUP_REQUIRES_APPROVAL = true

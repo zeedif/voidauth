@@ -380,9 +380,9 @@ async function getNextConfig() {
     cookies: {
       keys: cookieKeys,
       names: {
-        interaction: 'x-voidauth-interaction',
-        resume: 'x-voidauth-resume',
-        session: 'x-voidauth-session',
+        interaction: `${appConfig.COOKIE_PREFIX}-interaction`,
+        resume: `${appConfig.COOKIE_PREFIX}-resume`,
+        session: `${appConfig.COOKIE_PREFIX}-session`,
       },
       long: {
         httpOnly: true,
